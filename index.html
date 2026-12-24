@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E1610">
+<link rel="icon" href="sigil.svg" type="image/svg+xml">
+<title>Infusion · Raid board</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top" id="site-header" hidden>
+  <a class="brand" href="./">Infusion <span>raid board</span></a>
+  <div class="top-actions">
+    <span id="pw-state" class="pw-state" hidden></span>
+    <button id="pw-logout" class="btn ghost tiny" type="button">Sign out</button>
+  </div>
+</header>
+
+<section id="gate" class="gate-wrap" hidden>
+  <form id="gate-form" class="card gate-card">
+    <h1>Infusion</h1>
+    <p class="muted">Enter your password to view raids and sign up.</p>
+    <label>Password <input id="gate-key" type="password" autocomplete="current-password" placeholder="Enter password" required></label>
+    <p class="err" id="gate-err" hidden></p>
+    <button class="btn gate-btn" type="submit" id="gate-submit">Enter raid board</button>
+  </form>
+</section>
+
+<dialog id="raid-dialog">
+  <form id="raid-form" class="card" method="dialog">
+    <h2 id="raid-form-title">New raid</h2>
+    <img id="raid-preview" class="dialog-preview" width="1280" height="720" alt="Selected raid preview">
+    <label>Title <input name="title" required maxlength="80" placeholder="Friday night Hyjal"></label>
+    <div class="grid2">
+      <label>Raid
+        <select name="raid_name" id="raid-select"></select>
+      </label>
+      <label id="custom-wrap" hidden>Custom raid name <input id="custom-name" maxlength="80"></label>
+      <label>Size <input name="size" type="number" min="1" max="100" required></label>
+    </div>
+    <div class="grid2">
+      <label>Date <input name="date" type="date" required></label>
+      <label>Start time <input name="time" type="time" step="300" required></label>
+    </div>
+    <label>Duration (minutes) <input name="duration_min" type="number" min="30" max="600" value="180"></label>
+    <label>Notes &amp; loot rules <textarea name="notes" maxlength="2000" rows="5" placeholder="Loot rules, flasks/consumables, invite time, boss notes..."></textarea></label>
+    <p class="err" id="raid-err" hidden></p>
+    <div class="row end">
+      <button class="btn ghost" value="cancel" formnovalidate type="submit">Cancel</button>
+      <button class="btn" value="save" type="submit" id="raid-save">Create raid</button>
+    </div>
+  </form>
+</dialog>
+
+<main id="app" class="wrap" hidden><noscript>This raid board needs JavaScript.</noscript></main>
+
+<template id="tpl-list">
+  <section class="hero">
+    <div>
+      <h1>Raids</h1>
+      <p class="muted" id="list-sub">Tap a raid to view the roster and sign up.</p>
+    </div>
+    <button class="btn" id="new-raid" hidden>+ New raid</button>
+  </section>
+  <nav class="tabs" aria-label="Raid list filter">
+    <button class="tab" type="button" data-view="upcoming">Upcoming</button>
+    <button class="tab" type="button" data-view="archive">Past &amp; cancelled</button>
+  </nav>
+  <div id="raids" class="raids"></div>
+</template>
+
+<template id="tpl-raid">
+  <a class="back" href="./">← All raids</a>
+
+  <!-- Raid-Helper style compact overview at the top -->
+  <section class="card quick-card" id="quick-card">
+    <div class="quick-head">
+      <div class="quick-title-wrap">
+        <p class="eyebrow" id="r-raid-name"></p>
+        <h1 id="r-title"></h1>
+        <p class="quick-when" id="r-when"></p>
+      </div>
+      <div class="quick-count" id="r-quick-count"></div>
+    </div>
+    <p class="quick-flag" id="r-flags" hidden></p>
+
+    <div class="quick-roster" id="quick-roster"></div>
+
+    <div class="meter quick-meter" role="img" aria-live="polite">
+      <div class="meter-bar"><div id="r-fill" class="meter-fill"></div></div>
+      <div class="meter-num"><b id="r-seats"></b><span class="muted" id="r-size"></span></div>
+    </div>
+
+    <div class="row wrap actions">
+      <button class="btn" id="copy-discord" type="button">Copy Discord link</button>
+      <button class="btn ghost officer" id="edit-raid" type="button" hidden>Edit raid</button>
+      <button class="btn danger officer" id="cancel-raid" type="button" hidden>Cancel raid</button>
+      <button class="btn officer" id="restore-raid" type="button" hidden>Restore raid</button>
+    </div>
+    <p class="muted small share-msg" id="share-msg" hidden></p>
+  </section>
+
+  <!-- Dedicated Notes & Loot Rules section -->
+  <section class="card notes-card" id="notes-card">
+    <div class="notes-head">
+      <h2>Notes &amp; loot rules</h2>
+      <button class="btn ghost tiny officer" id="edit-notes" type="button" hidden>Edit</button>
+    </div>
+    <p class="notes-body" id="r-notes"></p>
+  </section>
+
+  <!-- Signup form -->
+  <section class="card signup" id="signup-box">
+    <h2 id="signup-h">Sign up</h2>
+    <form id="signup-form" class="signup-grid">
+      <label>Character <input name="name" required maxlength="40" autocomplete="off" placeholder="Character name"></label>
+      <label>Class <select name="class" id="s-class"></select></label>
+      <label>Spec <select name="spec" id="s-spec"></select></label>
+      <label id="s-role-wrap" hidden>Role <select name="role" id="s-role"><option value="melee">Melee</option><option value="tank">Tank</option></select></label>
+      <label>Status <select name="status" id="s-status"></select></label>
+      <div class="row end"><button class="btn" type="submit" id="signup-save">Sign up</button></div>
+    </form>
+    <p class="muted small">Going and Late reserve a seat, first come first seated. Signing up again with the same name updates your entry.</p>
+    <p class="err" id="signup-err" hidden></p>
+  </section>
+
+  <!-- Raid banner artwork -->
+  <div id="raid-art-wrap"></div>
+
+  <!-- Detailed roster cards -->
+  <nav class="jump" id="jump" aria-label="Roster sections"></nav>
+  <div id="roster" class="roster"></div>
+  <p class="muted" id="roster-empty" hidden>No signups yet. Be the first.</p>
+</template>
+
+<template id="tpl-group">
+  <section class="group card">
+    <h2><span class="dot"></span><span class="g-name"></span> <span class="count muted"></span></h2>
+    <ul class="g-list"></ul>
+  </section>
+</template>
+
+<template id="tpl-row">
+  <li class="prow">
+    <img class="spec-ico-lg" width="28" height="28" alt="" decoding="async">
+    <div class="p-main"><div class="p-name-line"><span class="p-name"></span><span class="tag-pug" hidden>PUG</span></div><span class="p-sub muted"></span></div>
+    <span class="status"></span>
+    <button class="btn tiny officer" data-remove hidden title="Remove signup">Remove</button>
+  </li>
+</template>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "infusion-raids",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/worker.test.mjs",
+    "dev": "node dev/server.mjs",
+    "art": "python3 tools/make_art.py"
+  }
+}

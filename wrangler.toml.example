@@ -1,0 +1,14 @@
+name = "infusion-raids"
+main = "worker/index.js"
+compatibility_date = "2025-12-01"
+
+# Set these to the public GitHub Pages host and your Worker's workers.dev host.
+# Do not put passwords here. Set GUILD_KEY and OFFICER_KEY with `wrangler secret put`.
+[vars]
+SITE_HOST = "infusionraids.github.io"
+WORKER_HOST = "infusion-raids.YOUR_SUBDOMAIN.workers.dev"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "infusion-raids"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
