@@ -473,8 +473,8 @@
       const shareUrl = `${c.worker}/r/${r.id}?v=${r.version}`;
       const text = [
         `⚔️ **${r.raid_name}** — ${r.title}`,
-        `📅 <t:${r.starts_at}:F> (<t:${r.starts_at}:R>)`,
-        `👥 **${r.seats}/${r.size}** signed up`,
+        `📅 <t:${r.starts_at}:F>`,
+        `⏳ <t:${r.starts_at}:R>`,
         shareUrl,
       ].join('\n');
       const ok = await copyText(text);
