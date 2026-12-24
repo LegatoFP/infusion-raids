@@ -19,6 +19,10 @@ h2 { font-size: 1.05rem; margin: 0 0 .65rem; }
 .gate-card h1 { color: var(--accent); font-size: 1.7rem; letter-spacing: .04em; margin: 0; }
 .gate-card p { margin: 0; }
 .gate-btn { width: 100%; margin-top: .2rem; }
+.pw-wrap { position: relative; display: flex; align-items: center; }
+.pw-wrap input { padding-right: 2.8rem; }
+.pw-eye { position: absolute; right: .25rem; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; display: grid; place-items: center; background: transparent; border: 0; color: var(--muted); cursor: pointer; border-radius: 8px; padding: 0; }
+.pw-eye:hover { color: var(--text); }
 
 .top { display: flex; justify-content: space-between; align-items: center; padding: .7rem 1rem; border-bottom: 1px solid var(--border); }
 .brand { font-weight: 800; letter-spacing: .06em; text-decoration: none; color: var(--text); font-size: 1.05rem; }
@@ -98,6 +102,12 @@ h2 { font-size: 1.05rem; margin: 0 0 .65rem; }
 .meter-num { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: .92rem; }
 .raid-card .meter { margin: 0; width: 140px; }
 .raid-card .meter-bar { height: 8px; }
+.card-notes { grid-column: 1 / -1; border-top: 1px solid var(--border); padding-top: .55rem; margin-top: .1rem; }
+.card-notes summary { cursor: pointer; color: var(--accent); font-size: .88rem; font-weight: 600; list-style: none; display: flex; align-items: center; gap: .35rem; user-select: none; }
+.card-notes summary::-webkit-details-marker { display: none; }
+.card-notes summary::before { content: '▸'; display: inline-block; transition: transform .15s; font-size: .8rem; }
+.card-notes[open] summary::before { transform: rotate(90deg); }
+.card-notes-body { margin: .45rem 0 0; color: var(--text); font-size: .9rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* Detailed Roster */
 .roster { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; margin-top: .85rem; }

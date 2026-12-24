@@ -114,6 +114,18 @@
   document.body.dataset.view = raidId ? 'raid' : 'list';
 
   // ---- Site password gate ----
+  $('#pw-toggle').addEventListener('click', () => {
+    const inp = $('#gate-key');
+    const btn = $('#pw-toggle');
+    const show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    btn.setAttribute('aria-pressed', String(show));
+    btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    btn.title = show ? 'Hide password' : 'Show password';
+    btn.querySelector('.ico-eye').hidden = show;
+    btn.querySelector('.ico-eye-off').hidden = !show;
+    inp.focus();
+  });
   $('#gate-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const key = $('#gate-key').value.trim();
@@ -203,6 +215,15 @@
       addRaidArt(a, r.raid_name, true);
       a.appendChild(t);
       a.appendChild(meterEl(r.seats, r.size));
+      if (r.notes && r.notes.trim()) {
+        const det = el('details', { class: 'card-notes' });
+        const sum = el('summary', {}, 'Notes & loot rules');
+        sum.addEventListener('click', (ev) => { ev.stopPropagation(); });
+        det.addEventListener('click', (ev) => { ev.stopPropagation(); });
+        det.appendChild(sum);
+        det.appendChild(el('p', { class: 'card-notes-body' }, r.notes));
+        a.appendChild(det);
+      }
       box.appendChild(a);
     }
   }
